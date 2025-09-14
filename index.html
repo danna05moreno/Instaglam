@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instaglamuwu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <!-- estilos css -->
+    <style>
+      .container-fluid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        grid-template-rows: repeat(8, 1fr);
+        gap: 8px;
+      }
+
+      .a {
+        grid-column: span 2;
+        grid-row: span 8;
+        height: 900px;
+        bo
+      }
+
+      .b {
+        grid-column: 3 / span 7; 
+      }
+
+      .c {
+        grid-column: 10 / span 3;
+        grid-row: span 8;
+        height: 900px;
+      }
+
+      .d {
+        grid-column: 3 / span 7;
+        grid-row: 2 / span 7;
+       
+        height: 750px;
+      }
+
+      /* Tablet */
+      @media (min-width: 1159px) and (max-width: 1259px) {
+        .container{
+          display: grid;
+          grid-template-columns: repeat(12, 1fr);
+          grid-template-rows: repeat(8, 1fr);
+          gap: 8px;
+        }
+        .a {
+          grid-column: span 1;
+          grid-row: span 8;
+        }
+        .b {
+          grid-column: span 8/ span 8;
+        }
+        .c {
+          grid-column: span 3/ span 3;
+          grid-row: span 8;
+          grid-column-start: 10;
+        }
+        .d {
+          grid-column: 2/ span 8;
+          grid-row: 2 / span 7;
+
+        }
+      }
+
+      /* Mobile */
+      @media (max-width: 1159px) and (min-width: 768px) {
+        .container{
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        grid-template-rows: repeat(8, 1fr);
+        gap: 8px;
+        }
+            
+        .a {
+            grid-column: span 1;
+            grid-row: span 8 
+        }
+
+        .b {
+            grid-column: span 11 / span 11;
+        }
+
+        .c{
+          height: 0px;
+        }
+
+        .d {
+            grid-column: span 11 / span 11;
+            grid-row: span 7 / span 7;
+            grid-column-start: 2;
+            grid-row-start: 2;
+        }
+            
+      }
+
+      @media (max-width: 767px) and (min-width: 70px) {
+        
+        .container {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            gap: 8px;
+        }
+            
+        .a {
+            grid-column: span 12 / span 12;
+            grid-column-start: 1;
+            grid-row-start: 8;
+            height: 100px;
+        }
+
+        .b {
+            grid-column: span 12 / span 12;
+            grid-column-start: 1;
+            grid-row-start: 1;
+        }
+
+        .c {
+          height: 0px;
+        }
+
+        .d {
+            grid-column: span 12 / span 12;
+            grid-row: span 6 / span 6;
+            grid-column-start: 1;
+            grid-row-start: 2;
+        }
+      }
+
+       * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .stories-container {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            align-items: center;
+        }
+
+        .stories-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .story {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .story:hover {
+            transform: scale(1.05);
+        }
+
+        .story-ring {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .story.viewed .story-ring {
+            background: #ffffff;
+        }
+
+        .story-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 3px solid #ffffff;
+            object-fit: cover;
+        }
+
+        .story-username {
+            color: #000000;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 5px;
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .story-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .story-viewer {
+            width: 400px;
+            height: 700px;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .story-progress {
+            display: flex;
+            padding: 8px;
+            gap: 2px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 1px;
+        }
+
+        .progress-bar.active {
+            background: #fff;
+        }
+
+        .story-header {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            color: #ffffff;
+        }
+
+        .story-header img {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .story-content {
+            width: 100%;
+            height: calc(100% - 80px);
+            object-fit: cover;
+        }
+
+        .close-story {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: #000000;
+            font-size: 24px;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .sidebar {
+            width: 280px;
+            height: 100vh;
+            background: #ffffff;
+            border-left: 1px solid #262626;
+            padding: 0;
+            overflow-y: auto;
+            position: fixed;
+            right: 200px;
+            top: 0;
+        }
+
+        .menu-header {
+            padding: 20px 16px 16px;
+            border-bottom: 1px solid #000000;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .user-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            margin-right: 12px;
+            object-fit: cover;
+        }
+
+        .user-info h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #000;
+        }
+
+        .change-btn {
+            color: #0095f6;
+            font-size: 14px;
+            font-weight: 600;
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        .change-btn:hover {
+            color: #000000;
+        }
+
+        .suggestions-section {
+            padding: 16px 16px 0;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #8e8e8e;
+        }
+
+        .see-all-btn {
+            color: #000000;
+            font-size: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .see-all-btn:hover {
+            color: #8e8e8e;
+        }
+
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .suggestion-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            margin-right: 12px;
+            object-fit: cover;
+        }
+
+        .suggestion-info {
+            flex: 1;
+        }
+
+        .suggestion-username {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            color: #000;
+        }
+
+        .suggestion-subtitle {
+            font-size: 12px;
+            color: #8e8e8e;
+        }
+
+        .follow-btn {
+            color: #0095f6;
+            font-size: 12px;
+            font-weight: 600;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .follow-btn:hover {
+            color: #000000;
+        }
+
+        .verified-badge {
+            width: 12px;
+            height: 12px;
+            margin-left: 4px;
+            fill: #0095f6;
+        }
+
+        .footer-links {
+            padding: 16px;
+            font-size: 11px;
+            color: #8e8e8e;
+            line-height: 1.4;
+            margin-top: 20px;
+        }
+
+        .footer-links a {
+            color: #8e8e8e;
+            text-decoration: none;
+            margin-right: 4px;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .copyright {
+            margin-top: 16px;
+            color: #8e8e8e;
+        }
+
+     
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                right: auto;
+            }
+            .main-content {
+                margin-right: 0;
+            }
+        }
+
+  
+  
+    </style>
+</head>
+
+<body>
+  <div class="container-fluid">
+    <div class="a">
+      <img src="instagram-logo-illustration.png" width="150px">
+      <br>
+      <br>
+      <br>
+      <a class="btn btn-light"href="#" role="button">
+        <img src="house-door-fill.svg" alt="">
+        Inicio</a>
+        <br>
+      <a class="btn btn-light"href="#" role="button">
+        <img src="search.svg" alt="">
+        buscar</a>
+        <br>
+      <a class="btn btn-light"href="#" role="button">
+        <img src="compass.svg" alt="">
+        Explorar</a>
+        <br>
+      <a class="btn btn-light"href="#" role="button">
+        <img src="play-btn.svg" alt="">
+        Reels</a>
+        <br>
+      <a class="btn btn-light"href="#" role="button">
+        <img src="chat-quote.svg" alt="">
+        Mensajes</a>
+        <br>
+      <a class="btn btn-light"href="#" role="button">
+        <img src="heart.svg" alt="">
+        Notificaciones</a>
+        <br>
+      <a class="btn btn-light"href="#" role="button">
+        <img src="plus-square.svg" alt="">
+        crear</a>
+        <br>
+      <a class="btn btn-light"href="#" role="button">
+        <img src="person-circle.svg" alt="">
+        perfil</a>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <br>
+        <a class="btn btn-light"href="#" role="button">
+        <img src="circle.svg" alt="">
+        meta AI</a>
+        <br>
+        <a class="btn btn-light"href="#" role="button">
+        <img src="dice-4.svg" alt="">
+        AI Studio</a>
+        <br>
+        <a class="btn btn-light"href="#" role="button">
+        <img src="at.svg" alt="">
+        Threads</a>
+        <br>
+        <a class="btn btn-light"href="#" role="button">
+        <img src="list.svg" alt="">
+        mas</a>
+        <br>
+      
+    </div>
+    <div class="b">
+       <div class="stories-container d-flex justify-content-center" id="storiesContainer">
+        <!-- Las historias se generarán dinámicamente -->
+    </div>
+
+    <div class="story-modal" id="storyModal">
+        <div class="story-viewer">
+            <div class="story-progress" id="storyProgress"></div>
+            <div class="story-header">
+                <img id="storyHeaderAvatar" src="" alt="">
+                <span id="storyHeaderUsername"></span>
+            </div>
+            <img class="story-content" id="storyContent" src="" alt="">
+            <div class="close-story" onclick="closeStory()">&times;</div>
+        </div>
+    </div>
+    </div>
+    <div class="c">
+      <div class="sidebar">
+          <div class="menu-header">
+              <div class="user-profile">
+                  <img class="user-avatar" src="WhatsApp Image 2023-12-14 at 5.09.42 PM.jpeg" alt="Usuario">
+                  <div class="user-info">
+                      <h3>_choco_pop_uwu</h3>
+                  </div>
+                  <button class="change-btn" onclick="changeAccount()">Cambiar</button>
+              </div>
+          </div>
+
+          <div class="suggestions-section">
+              <div class="section-header">
+                  <span class="section-title">Sugerencias para ti</span>
+                  <button class="see-all-btn" onclick="seeAll()">Ver todo</button>
+              </div>
+
+              <div class="suggestion-item">
+                  <img class="suggestion-avatar" src="https://i.pinimg.com/736x/b7/ea/e8/b7eae83dcc2d31c95bd4a6f508709592.jpg" alt="briyithd66">
+                  <div class="suggestion-info">
+                      <div class="suggestion-username">briyithd66</div>
+                      <div class="suggestion-subtitle">dali_unu sigue esta cuenta</div>
+                  </div>
+                  <button class="follow-btn" onclick="followUser(this)">Seguir</button>
+              </div>
+
+              <div class="suggestion-item">
+                  <img class="suggestion-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face" alt="mrijungkook">
+                  <div class="suggestion-info">
+                      <div class="suggestion-username">
+                          mrijungkook
+                          <svg class="verified-badge" viewBox="0 0 24 24">
+                              <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z"/>
+                          </svg>
+                      </div>
+                      <div class="suggestion-subtitle">valent__y y 2 más siguen esta c...</div>
+                  </div>
+                  <button class="follow-btn" onclick="followUser(this)">Seguir</button>
+              </div>
+
+              <div class="suggestion-item">
+                  <img class="suggestion-avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face" alt="rhoukkh">
+                  <div class="suggestion-info">
+                      <div class="suggestion-username">rhoukkh</div>
+                      <div class="suggestion-subtitle">Sugerencia para ti</div>
+                  </div>
+                  <button class="follow-btn" onclick="followUser(this)">Seguir</button>
+              </div>
+
+              <div class="suggestion-item">
+                  <img class="suggestion-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face" alt="leagueoflegends">
+                  <div class="suggestion-info">
+                      <div class="suggestion-username">
+                          leagueoflegends
+                          <svg class="verified-badge" viewBox="0 0 24 24">
+                              <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2Z"/>
+                          </svg>
+                      </div>
+                      <div class="suggestion-subtitle">negricio2077 y 2 más siguen est...</div>
+                  </div>
+                  <button class="follow-btn" onclick="followUser(this)">Seguir</button>
+              </div>
+
+              <div class="suggestion-item">
+                  <img class="suggestion-avatar" src="https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?w=150&h=150&fit=crop&crop=face" alt="r0tt3nbwy">
+                  <div class="suggestion-info">
+                      <div class="suggestion-username">r0tt3nbwy</div>
+                      <div class="suggestion-subtitle">Sigues a negricio2077 y 2 más</div>
+                  </div>
+                  <button class="follow-btn" onclick="followUser(this)">Seguir</button>
+              </div>
+          </div>
+
+      </div>
+
+    </div>
+    <div class="d d-flex justify-content-center">
+      <img src="publi.png" alt="">
+    </div>
+    
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+  <script>
+        // Datos de las historias (basados en la imagen)
+        const stories = [
+            {
+                username: 'Frank.lero',
+                avatar: 'https://i.pinimg.com/736x/f3/7b/9e/f37b9ef3699212a12a195762f93cdccc.jpg',
+                content: 'https://i.pinimg.com/736x/f3/7b/9e/f37b9ef3699212a12a195762f93cdccc.jpg',
+                viewed: false
+            },
+            {
+                username: 'thv',
+                avatar: 'https://i.pinimg.com/736x/13/39/c7/1339c702524221e26d4a72bc5895e55a.jpg',
+                content: 'https://i.pinimg.com/736x/13/39/c7/1339c702524221e26d4a72bc5895e55a.jpg',
+                viewed: false
+            },
+            {
+                username: 'Agust_Dd',
+                avatar: 'https://i.pinimg.com/1200x/78/58/58/7858584a78aaa7acf2131103a7ea7215.jpg',
+                content: 'https://i.pinimg.com/1200x/78/58/58/7858584a78aaa7acf2131103a7ea7215.jpg',
+                viewed: false
+            },
+            {
+                username: 'GerardD.w',
+                avatar: 'https://i.pinimg.com/736x/3d/59/a3/3d59a34589d87dd407c0c253c9a28a4b.jpg',
+                content: 'https://i.pinimg.com/736x/3d/59/a3/3d59a34589d87dd407c0c253c9a28a4b.jpg',
+                viewed: false
+            },
+            {
+                username: 'HawhsS',
+                avatar: 'https://i.pinimg.com/736x/aa/97/0e/aa970e7cccdad775995f24c64c5bc65f.jpg',
+                content: 'https://i.pinimg.com/736x/aa/97/0e/aa970e7cccdad775995f24c64c5bc65f.jpg',
+                viewed: false
+            },
+            {
+                username: 'uarmyhope',
+                avatar: 'https://i.pinimg.com/1200x/ac/e2/b7/ace2b7e2251f5c61403abf05770c7f0b.jpg',
+                content: 'https://i.pinimg.com/1200x/ac/e2/b7/ace2b7e2251f5c61403abf05770c7f0b.jpg',
+                viewed: false
+            }
+        ];
+
+        let currentStoryIndex = 0;
+
+        // Renderizar historias
+        function renderStories() {
+            const container = document.getElementById('storiesContainer');
+            container.innerHTML = '';
+            
+            stories.forEach((story, index) => {
+                const storyElement = document.createElement('div');
+                storyElement.className = `story ${story.viewed ? 'viewed' : ''}`;
+                storyElement.innerHTML = `
+                    <div class="story-ring">
+                        <img class="story-avatar" src="${story.avatar}" alt="${story.username}">
+                    </div>
+                    <div class="story-username">${story.username}</div>
+                `;
+                storyElement.onclick = () => openStory(index);
+                container.appendChild(storyElement);
+            });
+        }
+
+        // Abrir historia
+        function openStory(index) {
+            currentStoryIndex = index;
+            const story = stories[index];
+            
+            document.getElementById('storyHeaderAvatar').src = story.avatar;
+            document.getElementById('storyHeaderUsername').textContent = story.username;
+            document.getElementById('storyContent').src = story.content;
+            document.getElementById('storyModal').style.display = 'flex';
+            
+            // Marcar como vista
+            stories[index].viewed = true;
+            renderStories();
+            
+            // Simular progreso
+            simulateProgress();
+        }
+
+        // Cerrar historia
+        function closeStory() {
+            document.getElementById('storyModal').style.display = 'none';
+        }
+
+        // Simular barra de progreso
+        function simulateProgress() {
+            const progressContainer = document.getElementById('storyProgress');
+            progressContainer.innerHTML = '<div class="progress-bar active"></div>';
+            
+            setTimeout(() => {
+                closeStory();
+            }, 3000);
+        }
+
+        // Navegación con teclado
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('storyModal').style.display === 'flex') {
+                if (e.key === 'Escape') {
+                    closeStory();
+                } else if (e.key === 'ArrowLeft' && currentStoryIndex > 0) {
+                    openStory(currentStoryIndex - 1);
+                } else if (e.key === 'ArrowRight' && currentStoryIndex < stories.length - 1) {
+                    openStory(currentStoryIndex + 1);
+                }
+            }
+        });
+
+        // Click fuera del modal para cerrar
+        document.getElementById('storyModal').addEventListener('click', (e) => {
+            if (e.target.id === 'storyModal') {
+                closeStory();
+            }
+        });
+
+        // Inicializar
+        renderStories();
+        // Funcionalidad de seguir usuario
+        function followUser(button) {
+            if (button.textContent === 'Seguir') {
+                button.textContent = 'Siguiendo';
+                button.style.color = '#8e8e8e';
+            } else {
+                button.textContent = 'Seguir';
+                button.style.color = '#0095f6';
+            }
+        }
+
+        // Cambiar cuenta
+        function changeAccount() {
+            alert('Función de cambiar cuenta');
+        }
+
+        // Ver todo
+        function seeAll() {
+            alert('Ver todas las sugerencias');
+        }
+    </script>
+</body>
